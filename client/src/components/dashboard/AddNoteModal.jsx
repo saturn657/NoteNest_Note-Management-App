@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
@@ -6,18 +6,57 @@ import Button from "../ui/Button";
 function AddNoteModal({ open, onClose, setNotes }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const dialogRef = useRef(null);
   const dialogTitleId = useId();
   const descriptionId = useId();
 
   useEffect(() => {
     if (!open) return;
 
+    const previouslyFocused = document.activeElement;
+    const dialog = dialogRef.current;
+    const focusableSelector =
+      'button, input, textarea, select, a[href], [tabindex]:not([tabindex="-1"])';
+
     function handleKeyDown(event) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) return;
+
+      const focusable = Array.from(
+        dialog.querySelectorAll(focusableSelector)
+      ).filter((element) => !element.disabled);
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
 
+    dialog?.querySelector(focusableSelector)?.focus();
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+        previouslyFocused.focus();
+      }
+    };
   }, [open, onClose]);
 
   function handleSave() {
@@ -42,9 +81,11 @@ function AddNoteModal({ open, onClose, setNotes }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={dialogTitleId}
+        tabIndex={-1}
         className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-2xl"
       >
         <div className="mb-6 flex items-center justify-between">
