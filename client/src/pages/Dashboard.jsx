@@ -37,6 +37,12 @@ function Dashboard() {
     `${note.title} ${note.description}`.toLowerCase().includes(normalizedSearch)
   );
 
+  function handleDeleteNote(noteId) {
+    setNotes((currentNotes) =>
+      currentNotes.filter((note) => note.id !== noteId)
+    );
+  }
+
   return (
     <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
@@ -53,7 +59,11 @@ function Dashboard() {
 
           <DashboardStats />
 
-          <NotesGrid notes={filteredNotes} searchTerm={searchTerm} />
+          <NotesGrid
+            notes={filteredNotes}
+            searchTerm={searchTerm}
+            onDeleteNote={handleDeleteNote}
+          />
         </main>
       </div>
 
