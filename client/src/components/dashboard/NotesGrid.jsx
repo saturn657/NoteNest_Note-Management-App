@@ -1,6 +1,6 @@
 import NoteCard from "./NoteCard";
 
-function NotesGrid({ notes, searchTerm, onDeleteNote }) {
+function NotesGrid({ notes, searchTerm, onDeleteNote, pinnedIds, onTogglePin }) {
   if (notes.length === 0) {
     const hasSearch = searchTerm.trim().length > 0;
 
@@ -29,6 +29,8 @@ function NotesGrid({ notes, searchTerm, onDeleteNote }) {
           key={note.id}
           title={note.title}
           description={note.description}
+          isPinned={pinnedIds.includes(note.id)}
+          onTogglePin={() => onTogglePin(note.id)}
           onDelete={() => onDeleteNote(note.id)}
         />
       ))}

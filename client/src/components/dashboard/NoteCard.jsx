@@ -1,9 +1,16 @@
-import { Clock3, Trash2 } from "lucide-react";
+import { Clock3, Pin, Trash2 } from "lucide-react";
 
-function NoteCard({ title, description, onDelete }) {
+function NoteCard({ title, description, onDelete, isPinned, onTogglePin }) {
   return (
-    <div className="group rounded-3xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
-      <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+    <div className={`group rounded-3xl border bg-white p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ${isPinned ? "border-indigo-300 ring-1 ring-indigo-100" : "border-slate-200"}`}>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+        {isPinned && (
+          <span className="rounded-full bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-600">
+            Pinned
+          </span>
+        )}
+      </div>
 
       <p className="mt-4 leading-7 text-slate-600">{description}</p>
 
@@ -14,6 +21,16 @@ function NoteCard({ title, description, onDelete }) {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onTogglePin}
+            aria-label={isPinned ? `Unpin note: ${title}` : `Pin note: ${title}`}
+            aria-pressed={isPinned}
+            title={isPinned ? "Unpin note" : "Pin note"}
+            className={`rounded-lg p-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${isPinned ? "bg-indigo-50 text-indigo-600" : "text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"}`}
+          >
+            <Pin size={17} />
+          </button>
           <button
             type="button"
             onClick={onDelete}

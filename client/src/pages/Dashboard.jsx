@@ -9,6 +9,7 @@ import AddNoteModal from "../components/dashboard/AddNoteModal";
 function Dashboard() {
   const [openModal, setOpenModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [pinnedIds, setPinnedIds] = useState([]);
   const [notes, setNotes] = useState([
     {
       id: 1,
@@ -33,13 +34,26 @@ function Dashboard() {
   ]);
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
-  const filteredNotes = notes.filter((note) =>
-    `${note.title} ${note.description}`.toLowerCase().includes(normalizedSearch)
-  );
+  const filteredNotes = notes
+    .filter((note) =>
+      `${note.title} ${note.description}`.toLowerCase().includes(normalizedSearch)
+    )
+    .sort((first, second) =>
+      Number(pinnedIds.includes(second.id)) - Number(pinnedIds.includes(first.id))
+    );
 
   function handleDeleteNote(noteId) {
     setNotes((currentNotes) =>
       currentNotes.filter((note) => note.id !== noteId)
+    );
+    setPinnedIds((currentIds) => currentIds.filter((id) => id !== noteId));
+  }
+
+  function handleTogglePin(noteId) {
+    setPinnedIds((currentIds) =>
+      currentIds.includes(noteId)
+        ? currentIds.filter((id) => id !== noteId)
+        : [...currentIds, noteId]
     );
   }
 
@@ -63,6 +77,8 @@ function Dashboard() {
             notes={filteredNotes}
             searchTerm={searchTerm}
             onDeleteNote={handleDeleteNote}
+            pinnedIds={pinnedIds}
+            onTogglePin={handleTogglePin}
           />
         </main>
       </div>
